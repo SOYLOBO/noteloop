@@ -1,4 +1,4 @@
-name: Build and test
+name: Build, test and publish
 
 on:
   push:
@@ -8,6 +8,11 @@ on:
 
 permissions:
   contents: read
+
+# Let the active deployment finish while GitHub queues the newest main push.
+concurrency:
+  group: noteloop-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -26,3 +31,70 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Save the tested website
+        if: matrix.node == 24 && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.fork
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: gh-pages
+          path: published
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site
+      - name: Publish and verify GitHub Pages
+        working-directory: published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A rerun of an older commit must never roll back the site.
+          if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is on main. Skipping publication."
+            exit 0
+          fi
+
+          test -s ../site/index.html
+          test -s ../site/app.js
+          rsync -a --delete --exclude=/.git --exclude=/CNAME ../site/ ./
+          touch .nojekyll
+          echo "$GITHUB_SHA" > revision.txt
+          git add --all
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Publish Noteloop from $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+
+          # Pushes made with GITHUB_TOKEN may need an explicit Pages build.
+          api="repos/$GITHUB_REPOSITORY/pages"
+          url="$(gh api "$api" --jq .html_url)"
+          latest="$(gh api "$api/builds/latest" --jq 'select(.status != "errored") | .commit')"
+          if [[ "$latest" != "$(git rev-parse HEAD)" ]]; then
+            gh api --method POST "$api/builds"
+          fi
+          for attempt in {1..36}; do
+            if [[ "$(curl -fsSL --max-time 8 "${url}revision.txt?run=$GITHUB_RUN_ID&try=$attempt")" == "$GITHUB_SHA" ]]; then
+              echo "Live at $url" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The live site did not report $GITHUB_SHA within the deployment window."
+          exit 1
