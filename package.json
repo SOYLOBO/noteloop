@@ -21,7 +21,8 @@
     "lucide": "^0.545.0",
     "mediabunny": "^1.66.7"
   },
-  "description": "Transcribe instrument recordings locally and export practice videos, notation, tab, PDF and MIDI.",
+  "description": "Turn a video into synced notes and guitar tab. Slow down, loop a phrase and export a practice video, PDF or MIDI. Runs locally in a phone or desktop browser.",
+  "homepage": "https://soylobo.github.io/noteloop/",
   "license": "MIT",
   "repository": {
     "type": "git",

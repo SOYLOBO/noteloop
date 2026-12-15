@@ -10,4 +10,4 @@ A useful bug report includes the instrument and tuning, the browser and operatin
 4. Add a regression test when fixing behavior. Use synthetic tones, simulated motion or the original example so tests can run without a private recording.
 5. Explain the change, its limitations and your test results in the pull request. Review the staged file list before publishing.
 
-Keep recognition and export local. Send no recordings, derived notes or telemetry off the device. Avoid adding a network requirement for playback. Include attribution and license information for new dependencies. Generated builds and personal lessons belong outside Git.
+Keep recognition and export local. Send no recordings, derived notes or telemetry off the device. Avoid adding a network requirement for playback. Include attribution and license information for new dependencies. Keep personal lessons out of Git. The `gh-pages` branch holds the published build. Leave generated files out of source changes on `main`.
