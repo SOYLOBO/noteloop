@@ -65,7 +65,7 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000/). The initial dependency install ne
 
 - **Standalone** — Copy `offline/Noteloop.html` to a desktop and open it in a modern browser. It includes the model, fonts, demo and export code. If the browser limits local workers, codecs or storage, use the local server.
 - **Static site** — Serve the contents of `dist/` over HTTPS. Keep its subfolders and `licenses.txt`. Use a trailing slash for a subdirectory. The host must support JavaScript modules, same-origin workers and WebAssembly with the `application/wasm` MIME type. Byte ranges improve seeking. No upload endpoint is needed.
-- **GitHub Pages** — The [public studio](https://soylobo.github.io/noteloop/) serves the root of the [`gh-pages` branch](https://github.com/SOYLOBO/noteloop/tree/gh-pages). To update it, publish the contents of a fresh, tested `dist/` with an empty `.nojekyll` file at the branch root. Source changes on `main` are tested separately.
+- **GitHub Pages** — Each push or merge to `main` triggers [Build, test and publish](https://github.com/SOYLOBO/noteloop/actions/workflows/check.yml). Once the tests pass on Node.js 22 and 24, the workflow publishes the tested `dist/` to the [live studio](https://soylobo.github.io/noteloop/) and checks the [live commit ID](https://soylobo.github.io/noteloop/revision.txt). Pull requests run the tests without changing the site.
 
 ## Developer guide
 

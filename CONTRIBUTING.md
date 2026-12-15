@@ -10,4 +10,10 @@ A useful bug report includes the instrument and tuning, the browser and operatin
 4. Add a regression test when fixing behavior. Use synthetic tones, simulated motion or the original example so tests can run without a private recording.
 5. Explain the change, its limitations and your test results in the pull request. Review the staged file list before publishing.
 
-Keep recognition and export local. Send no recordings, derived notes or telemetry off the device. Avoid adding a network requirement for playback. Include attribution and license information for new dependencies. Keep personal lessons out of Git. The `gh-pages` branch holds the published build. Leave generated files out of source changes on `main`.
+Keep recognition and export local. Send no recordings, derived notes or telemetry off the device. Avoid adding a network requirement for playback. Include attribution and license information for new dependencies. Keep personal lessons and generated builds out of source changes.
+
+## Publishing
+
+Merging a pull request or pushing to `main` automatically updates [Noteloop](https://soylobo.github.io/noteloop/) after both Node.js test jobs pass. The workflow publishes the Node.js 24 build to `gh-pages`, the branch GitHub Pages serves from its root. Changes made directly to that branch can be overwritten by the next deployment.
+
+Check [the workflow run](https://github.com/SOYLOBO/noteloop/actions/workflows/check.yml) to see the deployment result. To retry the current version, select **Run workflow** on `main`. To restore an earlier version, revert the relevant source change on `main`. The workflow skips publishing a rerun of an older commit.
