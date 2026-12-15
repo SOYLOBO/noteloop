@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fafafd">
+<meta name="description" content="Learn music from a video. Transcribe notes locally, slow down tricky passages and download a practice video or printable tab.">
+<link rel="icon" href="./logo.svg">
+<link rel="preload" href="./dm.woff2" as="font" type="font/woff2" crossorigin>
+<title>Noteloop · Practice studio</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="head">
+  <div class="wrap headinner">
+    <a class="brand" href="./" aria-label="Noteloop studio"><img src="./logo.svg" alt="">Noteloop</a>
+    <nav aria-label="Workspace"><button id="studio" class="on"><i data-lucide="audio-lines"></i>Studio</button><button id="library"><i data-lucide="library"></i>Library</button></nav>
+    <div class="spacer"></div><button id="help" class="plain" aria-label="How it works"><i data-lucide="circle-help"></i><span>How it works</span></button>
+    <button class="primary" id="upload"><i data-lucide="upload"></i>Upload clip</button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="workspace">
+    <div class="trackhead">
+      <div class="trackinfo">
+        <div class="titleblock"><h1 id="song">Amber Skies</h1><span id="demo">Demo</span></div>
+        <div class="info">
+          <button id="instrument"><i data-lucide="guitar"></i><span>Guitar</span><i data-lucide="chevron-down"></i></button>
+          <span class="divider"></span>
+          <button id="tuning"><i data-lucide="sliders-horizontal"></i><span>Standard tuning</span><i data-lucide="chevron-down"></i></button>
+          <span class="divider stat"></span>
+          <span id="total" class="stat"></span>
+        </div>
+      </div>
+      <div class="actions"><button id="save" aria-label="Save to library" title="Save to library" class="border square"><i data-lucide="bookmark"></i></button>
+      <button id="edit" class="border" aria-label="Edit notes"><i data-lucide="pencil"></i><span>Edit notes</span></button>
+      <button id="download" class="ink" aria-label="Download"><i data-lucide="download"></i><span>Download</span></button></div>
+    </div>
+    <button id="autoSummary" class="autoSummary" hidden aria-label="Review estimated tuning"></button>
+    <button id="neckReview" hidden><i data-lucide="scan"></i><span id="neckStatus"></span><b>Align neck</b></button>
+    <div id="warning" hidden></div>
+    <div id="practice">
+      <section class="player card" aria-label="Lesson player">
+        <div id="stage"><canvas id="scene" aria-label="Synchronized instrument diagram"></canvas>
+          <div class="viewbuttons" hidden id="viewbuttons">
+            <button id="switchview"></button><button id="place"><i data-lucide="scan"></i>Align neck</button>
+          </div>
+          <div id="now"><span id="nowChord"></span></div>
+          <div id="media"></div>
+        </div>
+        <div class="transport">
+          <div class="cluster">
+            <button class="shuttle" id="back" aria-label="Back 5 seconds"><i data-lucide="rotate-ccw"></i><b>5</b></button>
+            <button class="round primary" id="play" aria-label="Play"><i data-lucide="play"></i></button>
+            <button class="shuttle" id="forward" aria-label="Forward 5 seconds"><i data-lucide="rotate-cw"></i><b>5</b></button>
+          </div>
+          <div id="seekarea">
+            <span id="cur">0:00</span>
+            <div class="wav"><canvas id="wave"></canvas><input type="range" aria-label="Seek recording" id="seek" min="0" max="1" step=".005" value="0"></div>
+            <span id="len">0:00</span>
+          </div>
+          <div class="cluster utilities">
+            <button id="speed" title="Playback speed"><span>1×</span><i data-lucide="chevron-down"></i></button>
+            <button id="loop" title="Loop a section" aria-label="Loop a section"><i data-lucide="repeat-2"></i></button>
+            <button id="mute" title="Mute" aria-label="Mute"><i data-lucide="volume-2"></i></button>
+            <button id="expand" title="Expand player" aria-label="Expand player"><i data-lucide="maximize"></i></button>
+          </div>
+        </div>
+        <div id="loopbar" hidden></div>
+      </section>
+      <section class="card score" aria-label="Transcription">
+        <div class="tabs">
+          <button class="on" id="tabs"><i data-lucide="align-justify"></i>Notes + tab</button>
+          <button id="roll"><i data-lucide="chart-no-axes-column"></i>Piano roll</button>
+          <div class="spacer"></div>
+          <button id="less" aria-label="Zoom out"><i data-lucide="zoom-out"></i></button>
+          <span id="magnify">100%</span>
+          <button id="more" aria-label="Zoom in"><i data-lucide="zoom-in"></i></button>
+        </div>
+        <canvas id="score" tabindex="0" aria-label="Timed score. Select a note to seek. Use left or right arrow keys to seek by five seconds."></canvas>
+      </section>
+    </div>
+    <div class="foot"><span><i data-lucide="lock-keyhole"></i>Processed on this device</span><button id="shortcuts"><i data-lucide="keyboard"></i>Shortcuts</button></div>
+  </div>
+  <div id="saved" hidden><div class="titleblock"><h1>Library</h1></div><p>Lessons saved in this browser on this device.</p><div id="saves"></div></div>
+</main>
+<dialog aria-labelledby="modal-title" id="modal"></dialog>
+<div id="notice" role="status" hidden></div>
+<div id="drop" hidden><div><i data-lucide="upload-cloud"></i>Drop a video or audio file</div></div>
+<input type="file" id="file" accept="video/*,audio/*,.mov,.m4a,.mp4,.wav,.mp3,.webm,.ogg,.flac" hidden>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "noteloop-picking",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  }
+}
